@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f6f5c">
+<title>Aforisma Pickleball del giorno</title>
+<meta name="description" content="Un aforisma sul pickleball per ogni giorno dell'anno.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aforismi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{--court:#1f6f5c;--court2:#2c8c74;--kitchen:#e8f3ec;--line:#ffffff;--ball:#d9f24a;--ink:#173a32}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(160deg,var(--court),var(--court2));color:var(--ink);
+    display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{position:relative;width:100%;max-width:560px;background:var(--kitchen);border:4px solid var(--line);
+    border-radius:18px;padding:32px 26px 24px;box-shadow:0 12px 40px rgba(0,0,0,.25);text-align:center;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px dashed rgba(31,111,92,.18)}
+  .ball{width:58px;height:58px;margin:-4px auto 10px;border-radius:50%;background:var(--ball);position:relative;
+    box-shadow:inset -6px -6px 0 rgba(0,0,0,.08);animation:bounce 2.4s ease-in-out infinite}
+  .ball i{position:absolute;width:8px;height:8px;border-radius:50%;background:rgba(23,58,50,.35)}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  h1{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px;color:var(--court)}
+  .date{font-size:1rem;font-weight:600;margin-bottom:2px;text-transform:capitalize}
+  .num{font-size:.8rem;opacity:.65;margin-bottom:22px}
+  blockquote{position:relative;margin:0 0 26px;font-family:Georgia,"Times New Roman",serif;font-size:1.45rem;
+    line-height:1.45;font-style:italic;min-height:4.4em;display:flex;align-items:center;justify-content:center;
+    transition:opacity .25s}
+  blockquote.fade{opacity:0}
+  .nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;position:relative}
+  button{font:inherit;font-size:.95rem;border:2px solid var(--court);background:#fff;color:var(--court);
+    border-radius:999px;padding:9px 16px;cursor:pointer}
+  button.primary{background:var(--court);color:#fff}
+  button:active{transform:scale(.96)}
+  .toast{margin-top:12px;font-size:.85rem;height:1.2em;color:var(--court)}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="ball"><i style="top:12px;left:16px"></i><i style="top:26px;left:34px"></i><i style="top:38px;left:14px"></i><i style="top:14px;left:38px"></i></div>
+  <h1>Aforisma Pickleball del giorno</h1>
+  <div class="date" id="date"></div>
+  <div class="num" id="num"></div>
+  <blockquote id="quote"></blockquote>
+  <div class="nav">
+    <button id="prev" aria-label="Giorno precedente">‹ Ieri</button>
+    <button id="today" class="primary">Oggi</button>
+    <button id="next" aria-label="Giorno successivo">Domani ›</button>
+    <button id="share">Condividi</button>
+  </div>
+  <div class="toast" id="toast"></div>
+</main>
+
+<script>
+const AFORISMI = [
+"La pazienza nella kitchen vale più di cento smash.",
+"Chi corre a rete senza pensare ci arriva solo per vedere la palla passare.",
+"Il dink non è timidezza: è strategia che sussurra.",
+"Prima il rimbalzo, poi la gloria.",
+"La pallina forata insegna che anche i vuoti fanno parte del gioco.",
+"Non vince chi colpisce più forte, ma chi sbaglia per ultimo.",
+"Ogni punto comincia dal basso, come ogni buona idea.",
+"La linea della kitchen è un confine: rispettarlo è già vincere metà del punto.",
+"Il terzo colpo decide più di quanto il primo prometta.",
+"Un buon compagno di doppio vale più della migliore racchetta.",
+"La fretta ti porta a rete; la calma ti ci tiene.",
+"Nel pickleball, come nella vita, conta dove metti i piedi.",
+"Lo smash impressiona il pubblico, il dink impressiona l'avversario.",
+"Chi non sa aspettare il rimbalzo non sa aspettare l'occasione.",
+"Il punteggio si chiama ad alta voce: anche l'onestà fa parte del gioco.",
+"Un drop perfetto è una domanda a cui l'avversario non sa rispondere.",
+"Abbassati sulle ginocchia, non sui tuoi principi.",
+"La palla lenta mette alla prova la mente veloce.",
+"Nessuno ha mai vinto un punto restando a guardare la rete.",
+"Il campo è piccolo, ma ci stanno dentro tutte le emozioni.",
+"Tieni la racchetta alta e le aspettative basse.",
+"Il miglior colpo è quello che l'avversario deve alzare.",
+"Chi ride dopo un errore ha già vinto il punto successivo.",
+"La kitchen non è il posto dove cucinare in fretta.",
+"Servire dal basso ricorda che nessuno parte dall'alto.",
+"Due rimbalzi per iniziare: il gioco ti obbliga a conoscerti prima di attaccare.",
+"Un erne riuscito è coraggio con una buona tempistica.",
+"Il silenzio prima del servizio è il momento più pieno della partita.",
+"\"Mia\", \"tua\", \"vai\": tre parole, mille punti salvati.",
+"La palla in mezzo è di chi ha il dritto. La pace in coppia è di chi se lo ricorda.",
+"Più leggero il colpo, più pesante la decisione.",
+"Chi gioca per non perdere ha già smesso di giocare.",
+"Il reset è l'arte di trasformare un problema in un nuovo inizio.",
+"Ogni dink è una conversazione: vince chi sa ascoltare.",
+"Non c'è vergogna nel lob, solo nel lob corto.",
+"La racchetta è uno strumento, la testa è l'orchestra.",
+"Un punto perso è un insegnamento che costa poco.",
+"Gli anni non contano in campo: conta l'anticipo.",
+"Il pickleball si gioca coi piedi, si vince con la testa, si ama col cuore.",
+"Quando non sai cosa fare, metti la palla in kitchen.",
+"La rete non è un muro: è un invito a essere precisi.",
+"Chi attacca una palla bassa lavora per l'avversario.",
+"Il campo misura poco più di tredici metri, la pazienza molto di più.",
+"Ogni partita comincia da zero a zero a due: ricominciare è nel regolamento.",
+"La vittoria più bella è quella in cui anche l'avversario si è divertito.",
+"Guardare la palla fino alla racchetta: semplice da dire, rivoluzionario da fare.",
+"Un colpo ai piedi vale più di uno alla testa.",
+"Chi gioca al centro riduce gli angoli e gli errori.",
+"L'equilibrio è il colpo che non si vede.",
+"Il dritto si allena, il rovescio si conquista.",
+"Le partite si vincono a rete, si preparano da fondo campo.",
+"Sudare in campo è il modo più divertente di lasciare i pensieri.",
+"Un buon servizio non deve essere imprendibile, deve essere dentro.",
+"Il compagno sbaglia? Batti la racchetta con la sua e ricominciate.",
+"La strategia più antica: rimandala ancora una volta.",
+"Più vicino alla linea, più vicino alla vittoria.",
+"Il lob è un ponte: bello da vedere, rischioso da attraversare.",
+"Chi gioca con umiltà impara da ogni avversario.",
+"L'ATP è il colpo di chi guarda il campo anche da fuori.",
+"Velocità senza controllo è solo una palla persa più in fretta.",
+"Un campo di pickleball è il punto d'incontro tra nonni e nipoti.",
+"La palla non ha memoria: il punto nuovo è sempre nuovo.",
+"Sbagliare in kitchen insegna più che vincere da lontano.",
+"Il segreto del dink è non avere fretta di smettere di dinkare.",
+"Stai pronto: la palla arriva sempre quando pensi ad altro.",
+"La racchetta ferma davanti a te para più palle di mille riflessi.",
+"Ogni giocatore ha un colpo preferito; il campione ne ha uno affidabile.",
+"Il primo colpo è un saluto, il terzo una dichiarazione d'intenti.",
+"Non è il colpo vincente a fare il giocatore, è la scelta.",
+"Chi aspetta la palla alta prima o poi la riceve.",
+"L'avversario più duro è il ricordo dell'errore di prima.",
+"Nel doppio non esistono colpe singole.",
+"La palla sul nastro è il modo in cui il destino scherza.",
+"Gioca il punto che hai davanti, non quello che hai perso.",
+"Un passo indietro, a volte, è il passo giusto verso la rete.",
+"Nel dubbio la palla è dentro: la sportività è sempre dentro.",
+"Il miglior riscaldamento è una risata con il compagno.",
+"Se l'avversario è a rete, la palla deve stare ai suoi piedi.",
+"Leggerezza nelle mani, decisione nella testa.",
+"Il pickleball è un gioco semplice, giocato da persone complicate.",
+"Chi gioca ogni giorno non diventa perfetto, diventa felice.",
+"Ogni partita ha il suo momento: riconoscerlo è talento.",
+"Il dink incrociato allunga il campo e accorcia le partite.",
+"Mai sottovalutare chi serve con calma.",
+"Una buona posizione vale due buoni colpi.",
+"La palla corta chiama piedi svegli.",
+"Il colpo che l'avversario non si aspetta è spesso il più semplice.",
+"Gli errori non forzati sono regali: impara a non farne.",
+"In kitchen si vince sottovoce.",
+"Nessun colpo è troppo piccolo per cambiare una partita.",
+"Il drop è il passaporto per la rete.",
+"La forza si spreca, il tocco si accumula.",
+"Ogni campo ha un vento; ogni giocatore ha una scusa.",
+"La fiducia nel compagno si costruisce un \"mia!\" alla volta.",
+"Chi controlla il ritmo controlla la partita.",
+"Il miglior punto della giornata è quello giocato con coraggio.",
+"Respira tra un punto e l'altro: la palla aspetta, la mente no.",
+"Un rovescio sicuro rende tranquillo tutto il campo.",
+"Non attaccare la palla che non puoi colpire verso il basso.",
+"Cento dink fanno un giocatore; mille fanno un maestro.",
+"Il pickleball è nato in un cortile: la grandezza nasce dalle cose piccole.",
+"Si comincia per curiosità, si resta per gli amici.",
+"La rete è più bassa al centro: anche le scorciatoie hanno le loro regole.",
+"Il punto si vince prima di colpire, quando scegli dove stare.",
+"Una partita persa con gioia vale più di una vinta col broncio.",
+"Il colpo bloccato è la difesa che diventa attacco.",
+"Quando tutto va veloce, gioca più lento.",
+"L'arbitro più severo è la tua coscienza sulle righe.",
+"Il servizio è l'unico colpo che dipende solo da te: rispettalo.",
+"Non serve un fisico da atleta, serve una testa da giocatore.",
+"Il miglior allenamento è la partita con chi è più forte di te.",
+"Ogni palla che torna è una seconda possibilità.",
+"Chi si lamenta del vento non ha ancora imparato a usarlo.",
+"La pazienza è il colpo più difficile da imparare.",
+"Piedi fermi al momento del colpo, mente ferma prima.",
+"La kitchen è vietata al volo, non al coraggio.",
+"Nessuno ricorda il punteggio, tutti ricordano le risate.",
+"Il campo dà a ciascuno ciò che ciascuno porta.",
+"Gioca la palla, non il giocatore. Poi, gioca il giocatore.",
+"Un buon \"scusa\" dopo il nastro vale quanto un buon colpo.",
+"Il terzo colpo morbido è un atto di fiducia.",
+"Arrivare a rete insieme: la prima regola del doppio.",
+"Lascia andare la palla che esce: anche il non-colpo è un colpo.",
+"Chi chiama \"fuori\" troppo presto spesso la chiama sbagliata.",
+"Il gioco si impara in un'ora e si studia per una vita.",
+"L'attesa del rimbalzo è una lezione di umiltà.",
+"La racchetta corta insegna che contano le mani, non le dimensioni.",
+"Un gran colpo nasce sempre da un piccolo passo.",
+"Non esiste palla impossibile, esiste palla non inseguita.",
+"La vittoria ama la preparazione.",
+"Più guardi la palla, meno la guardi andare via.",
+"Il compagno giusto non è il più forte, è quello che ti fa giocare meglio.",
+"Il dink sbagliato ti insegna l'altezza della rete.",
+"Ogni smash chiede: sei sicuro che sia la palla giusta?",
+"Per vincere un punto basta un colpo; per vincere una partita serve un piano.",
+"Il pickleball ha il nome buffo e il cuore serio.",
+"Rispondi profondo, avanza deciso.",
+"La pallina leggera porta via i pensieri pesanti.",
+"Lo sport migliore è quello che hai voglia di rigiocare domani.",
+"Il tempo passato in kitchen non è mai perso.",
+"Davanti alla rete servono mani morbide e occhi attenti.",
+"La palla che sale è una promessa per chi aspetta.",
+"Fidati del tuo dritto, ma allena il tuo rovescio.",
+"Chi parla durante il punto lo spiega male dopo.",
+"Il gioco lento non è noioso: è pieno di scelte.",
+"Ogni avversario ti mostra un difetto: ringrazialo.",
+"Partire bene è utile; finire bene è decisivo.",
+"Una pallina, due racchette, quattro amici: la ricetta è tutta qui.",
+"Nel dubbio, palla al centro.",
+"Le mani parlano, i piedi rispondono.",
+"Il tuo miglior colpo merita la tua migliore posizione.",
+"La paura di sbagliare fa sbagliare più della palla.",
+"L'erne è il salto di chi ha studiato il campo.",
+"Gioca come se il prossimo punto fosse il primo.",
+"Chi tiene la palla bassa tiene la partita in mano.",
+"Una partita senza errori non esiste; un giocatore senza errori nemmeno.",
+"Nel pickleball ci si stringe la mano a fine partita, e spesso si resta a parlare.",
+"La pratica rende stabili; la passione rende costanti.",
+"Il lob riuscito è un sorriso; quello sbagliato è uno smash per l'altro.",
+"La racchetta parla la lingua delle mani tranquille.",
+"Ogni punto dura poco, ogni lezione dura a lungo.",
+"Quando l'avversario è in difficoltà, non regalargli la palla facile.",
+"Il passo laterale è il più umile e il più utile.",
+"Più tocco, meno sforzo.",
+"La tua zona preferita è quella che hai allenato di più.",
+"Non scegliere il colpo vincente, scegli il colpo giusto.",
+"Il campo è uguale per tutti; la lettura no.",
+"Ripeti il dink finché diventa noia, poi finché diventa arte.",
+"La gentilezza in campo è contagiosa quanto il buonumore.",
+"La volée a rete premia chi tiene la racchetta pronta.",
+"Si vince da squadra, si impara da soli, si festeggia insieme.",
+"Ogni rimbalzo è un attimo per pensare.",
+"Il pickleball non chiede chi sei, chiede se sei pronto.",
+"La difesa paziente stanca anche l'attacco più forte.",
+"Il colpo più bello è quello che non avevi mai provato prima.",
+"Allenare la testa è allenare tutti i colpi insieme.",
+"Chi ama la rete deve imparare a tornarci.",
+"Anche fuori di un centimetro è fuori: la precisione è rispetto.",
+"La strategia migliore si adatta al vento, al sole e all'avversario.",
+"Il primo game è per conoscersi, il secondo per capirsi.",
+"La pazienza è una tecnica, non un carattere.",
+"Le partite più belle si giocano tra amici che vogliono vincere.",
+"Il punto non è finito finché la palla non tocca terra due volte.",
+"Ogni colpo verso i piedi è una domanda scomoda.",
+"Il campo insegna a cadere e a rialzarsi senza drammi.",
+"La scelta del colpo vale più della sua potenza.",
+"Ascolta il suono della palla: ti dice se hai colpito bene.",
+"Una spalla rilassata colpisce più lontano di un braccio teso.",
+"Non c'è colpo facile, solo colpi preparati.",
+"Il bello del pickleball è che domani c'è un'altra partita.",
+"Quando l'avversario dinka, dinka meglio.",
+"La rete separa i giocatori, il gioco li unisce.",
+"Il rovescio a due mani è un abbraccio alla palla.",
+"Chi non sbaglia mai probabilmente non prova mai.",
+"Più il punto è lungo, più conta la testa.",
+"Nessuna palla è persa finché la stai inseguendo.",
+"La vittoria è un ospite: accoglila senza trattenerla.",
+"La sconfitta è una maestra: ascoltala senza lamentarti.",
+"Il segreto del servizio è la ripetizione senza fretta.",
+"Ogni partita è un dialogo con le racchette al posto delle parole.",
+"Gioca le palle alte con decisione e le basse con pazienza.",
+"Il campo sta in un cortile, ma il gioco sta tutto in testa.",
+"Chi conosce la regola della kitchen conosce il valore dei limiti.",
+"L'avversario che sorride dopo un errore è il più pericoloso.",
+"L'attacco migliore nasce da una difesa ben fatta.",
+"Guarda la racchetta dell'avversario, non i suoi occhi.",
+"Ogni volta che entri in campo, entra anche la voglia di migliorare.",
+"Il ritmo giusto è quello che l'avversario non sopporta.",
+"La palla bassa obbliga tutti all'umiltà.",
+"Chi impara a resettare non ha più paura dell'attacco.",
+"Una racchetta pronta è metà della reazione.",
+"Il compagno di doppio è il tuo specchio: se brontoli, brontola.",
+"La miglior difesa è non dare palle da attaccare.",
+"Ogni punto inizia con un respiro.",
+"La voglia di colpire forte è la prima cosa da allenare a non seguire.",
+"Gli angoli aprono il campo; il centro lo chiude.",
+"Il pickleball è democratico: la palla rimbalza uguale per tutti.",
+"Il drop sbagliato è un drop da riprovare.",
+"La partita si vince con i punti che non regali.",
+"Tieni la palla in gioco e lascia che sia l'altro a cercare il miracolo.",
+"Il gioco a rete è uno scambio di segreti a bassa voce.",
+"Il colpo migliore della tua vita non l'hai ancora giocato.",
+"Ogni giocatore ha un livello, ogni livello ha il suo divertimento.",
+"Concentrazione: la palla, la palla, la palla.",
+"Gioca semplice finché semplice funziona.",
+"Il campo ti restituisce sempre l'impegno che ci metti.",
+"La kitchen è piccola, ma lì dentro si decide tutto.",
+"Una buona risposta al servizio vale un passo verso la rete.",
+"Il campione non è chi non perde, è chi torna in campo.",
+"L'avversario forte ti regala la misura di te stesso.",
+"La palla non sa quanti anni hai.",
+"Più parli con il compagno, meno palle cadono tra voi.",
+"Non serve vincere ogni scambio, serve vincere quelli importanti.",
+"Il cambio di ritmo è l'arma di chi ha pazienza.",
+"Le gambe piegate fanno colpi dritti.",
+"Il miglior consiglio dopo un errore: prossimo punto.",
+"Il pickleball è il tennis che ha imparato a ridere.",
+"La disciplina in kitchen è libertà nel resto del campo.",
+"Chi copre la linea lascia aperto il centro; chi copre il centro chiude la partita.",
+"La palla alta non è sempre un regalo: guarda bene il biglietto.",
+"Il primo passo verso la rete è il più importante.",
+"Gioca con chi è più forte, insegna a chi è alle prime armi, divertiti con tutti.",
+"La racchetta non sbaglia: siamo noi a guidarla male.",
+"Una partita equilibrata è il miglior premio per entrambe le coppie.",
+"La fretta è il miglior alleato dell'avversario.",
+"Chi sa dinkare sa aspettare; chi sa aspettare sa vincere.",
+"Ogni partita comincia con un tocco di racchette.",
+"Il campo è il posto dove i pensieri si fanno piccoli come la pallina.",
+"Il colpo da manuale è quello che arriva nel momento giusto.",
+"Non temere la palla veloce: temi la tua reazione lenta.",
+"Il punto lungo stanca le gambe e allena la testa.",
+"Più leggi la partita, meno corri.",
+"Quando il compagno è in difficoltà, copri un passo in più.",
+"Il servizio profondo è un regalo che fai a te stesso.",
+"La palla rimbalza, il buonumore anche.",
+"Il gioco più forte è quello che sembra facile.",
+"Nella kitchen si entra per giocare, non per colpire al volo.",
+"La costanza batte il talento quando il talento è incostante.",
+"Ogni campo ha una storia, ogni partita aggiunge una pagina.",
+"Il dink lungo spinge indietro; il corto tira avanti.",
+"Allenati sulle tue debolezze, gioca sui tuoi punti forti.",
+"Il miglior tifo è quello del tuo compagno.",
+"Un errore è solo un punto, non un giudizio.",
+"Il tempismo vale più della forza.",
+"Colpisci davanti al corpo, pensa davanti alla palla.",
+"Il pickleball è la scusa perfetta per stare all'aria aperta.",
+"Chi resta a fondo campo assiste; chi va a rete partecipa.",
+"La palla morbida chiede risposte intelligenti.",
+"Lo smash non si fa quando puoi, si fa quando devi.",
+"Le partite non si vincono al primo punto, si perdono all'ultimo distratto.",
+"Il compagno che ti incoraggia vale più di quello che ti corregge.",
+"Il campo è una scuola che non chiude mai.",
+"La varietà confonde, la regolarità sfinisce.",
+"Rispetta la palla e la palla rispetterà te.",
+"L'umiltà di un colpo bloccato salva più punti dell'orgoglio di uno smash.",
+"Ogni dink in rete ti insegna a sollevare di un centimetro.",
+"Il vero avversario sta dall'altra parte della tua pazienza.",
+"L'eccellenza è fare benissimo le cose semplici.",
+"Il punto si costruisce come una casa: dalle fondamenta.",
+"Quando non sai dove tirare, tira dove l'avversario non è.",
+"Chi ha fretta di vincere il punto spesso lo perde.",
+"La partita è fatta di piccoli vantaggi sommati.",
+"Il campo è più grande quando l'avversario è fuori posizione.",
+"Uno scambio lungo è una danza: segui il ritmo.",
+"Ascolta il compagno, guarda la palla, fidati delle mani.",
+"La racchetta pronta davanti al petto è il tuo scudo.",
+"Il punto perduto non tornerà; quello nuovo è già qui.",
+"Il pickleball si gioca in quattro, ma ciascuno porta la sua storia.",
+"La palla tagliata racconta bugie al rimbalzo.",
+"Più semplice il piano, più difficile da battere.",
+"Il gioco basso è terreno dei pazienti.",
+"La vittoria è il risultato, il divertimento è il motivo.",
+"Le ginocchia piegate tengono alta la qualità.",
+"Ogni dritto ha un'intenzione: rendila chiara.",
+"Il colpo sicuro è un colpo che ha studiato.",
+"Chi guarda il punteggio troppo spesso perde di vista la palla.",
+"Il terzo colpo è la porta: il drop la apre, il drive la sfonda.",
+"A rete vince chi tiene la palla sotto il nastro.",
+"La sportività non ha punteggio, ma vince sempre.",
+"Trecento giorni di pickleball e la palla sorprende ancora.",
+"Ogni partita ha un momento in cui tutto rallenta: fatti trovare lì.",
+"Il campo premia chi corre per la squadra.",
+"La palla ai piedi dell'avversario parla da sola.",
+"Il passo giusto arriva prima del colpo giusto.",
+"Nel pickleball nessuno è troppo vecchio per migliorare.",
+"Nel pickleball nessuno è troppo giovane per insegnare qualcosa.",
+"L'attacco nasce dalla pazienza di chi sa aspettare.",
+"Il gioco migliore sembra una conversazione tra amici.",
+"Un servizio in rete costa un punto e insegna una lezione.",
+"Gioca il colpo che sai fare, non quello che vorresti saper fare.",
+"L'occhio sulla palla, il cuore sul gioco.",
+"Il pickleball trasforma un pomeriggio qualunque in un ricordo.",
+"La palla non mente: dice sempre dove l'hai mandata.",
+"Chi gioca con allegria rende il campo più grande.",
+"Nel dubbio, rimani basso.",
+"Il dink perfetto è quello che costringe l'altro a pensare troppo.",
+"Fai sentire importante il tuo compagno, e lo diventerà.",
+"La partita che ricorderai è quella in cui hai rimontato.",
+"La tecnica ti porta a rete, il carattere ti ci fa restare.",
+"Ogni scambio è un piccolo racconto con inizio, sviluppo e finale.",
+"Il miglior cambio di ritmo è un dink dopo un drive.",
+"Il campo di pickleball è un posto dove le amicizie nascono per caso.",
+"Prima la precisione, poi la velocità, poi la gloria.",
+"Ogni linea è una promessa: rispettala.",
+"Le racchette si incrociano, i sorrisi si moltiplicano.",
+"Più vicino alla kitchen, più lontano dagli errori.",
+"La calma è contagiosa: portala in campo.",
+"Lasciar rimbalzare è un atto di fiducia nel tempo.",
+"Chi studia l'avversario vince anche senza grandi colpi.",
+"Il pickleball insegna che il limite migliore è quello rispettato.",
+"Un colpo di troppo è sempre un punto in meno.",
+"Il ritmo lo decide chi ha più pazienza.",
+"L'esperienza è il colpo che nessuno può insegnarti.",
+"Tra un punto e l'altro c'è sempre tempo per un sorriso.",
+"Il vento cambia, le regole no.",
+"Il colpo migliore della partita spesso è il più silenzioso.",
+"Gioca per il punto, resta per la compagnia.",
+"La rete è bassa: abbastanza per sbagliare, abbastanza per superarla.",
+"Ogni volée ben bloccata è un muro che sa respirare.",
+"Il segreto non è colpire la palla, è colpirla nel momento giusto.",
+"La miglior tattica è quella che conosce anche il compagno.",
+"Ogni partita finisce, il gioco continua.",
+"Non lasciare che un brutto punto rovini una bella giornata.",
+"Il colpo forte è un rischio; il colpo giusto è una scelta.",
+"Chi ama il pickleball non conta le partite, conta le giornate in campo.",
+"La kitchen è il posto dove la pazienza diventa vittoria.",
+"Abbraccia la palla lenta: è lì che si gioca davvero.",
+"Il miglior rimbalzo è quello che avevi previsto.",
+"Ogni punto è un invito a fare meglio del precedente.",
+"La pallina è piena di buchi, il gioco no.",
+"Un passo avanti, un dink, un respiro: ecco il pickleball.",
+"Rallenta il gioco quando sei in difficoltà.",
+"Accelera il gioco quando è l'avversario a esserlo.",
+"La palla più temuta è quella che non sai leggere.",
+"Il campo ti chiede presenza: non pensare al dopo.",
+"Il pickleball è più bello quando l'ultimo punto è combattuto.",
+"Un vero giocatore ringrazia l'avversario anche dopo una sconfitta.",
+"Il buon giocatore conosce le regole; il grande giocatore le onora.",
+"Tieni gli occhi sulla palla e il cuore in campo.",
+"Non esistono colpi brutti, esistono colpi efficaci.",
+"L'anno finisce, la passione per il pickleball no.",
+"Ogni giorno è buono per una partita.",
+"Le ultime partite dell'anno sono il riscaldamento per il prossimo.",
+"Un anno di dink, smash e risate: che bel punteggio.",
+"Domani si ricomincia da zero a zero a due."
+];
+const BISESTILE = "Anche il giorno in più dell'anno bisestile merita una partita.";
+
+const $ = id => document.getElementById(id);
+let current = new Date(); current.setHours(12,0,0,0);
+
+function giornoDellAnno(d){
+  // posizione 1..365 ignorando il 29 febbraio
+  const ref = new Date(2025, d.getMonth(), d.getDate()); // anno non bisestile
+  return Math.round((ref - new Date(2025,0,1)) / 86400000) + 1;
+}
+function aforisma(d){
+  if (d.getMonth() === 1 && d.getDate() === 29) return { testo: BISESTILE, n: "29 febbraio" };
+  const n = giornoDellAnno(d);
+  return { testo: AFORISMI[(n - 1) % AFORISMI.length], n: "Aforisma n. " + n + " di 365" };
+}
+function render(){
+  const q = $("quote");
+  q.classList.add("fade");
+  setTimeout(() => {
+    const a = aforisma(current);
+    $("date").textContent = current.toLocaleDateString("it-IT", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+    $("num").textContent = a.n;
+    q.textContent = "«" + a.testo + "»";
+    q.classList.remove("fade");
+  }, 200);
+}
+function sposta(g){ current.setDate(current.getDate() + g); render(); }
+function toast(t){ $("toast").textContent = t; setTimeout(() => $("toast").textContent = "", 2000); }
+
+$("prev").onclick = () => sposta(-1);
+$("next").onclick = () => sposta(1);
+$("today").onclick = () => { current = new Date(); current.setHours(12,0,0,0); render(); };
+$("share").onclick = async () => {
+  const t = aforisma(current).testo + " — Aforisma Pickleball del giorno";
+  try {
+    if (navigator.share) await navigator.share({ text: t });
+    else { await navigator.clipboard.writeText(t); toast("Copiato negli appunti"); }
+  } catch(e) {}
+};
+let x0 = null;
+document.addEventListener("touchstart", e => x0 = e.touches[0].clientX, { passive:true });
+document.addEventListener("touchend", e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0;
+  if (Math.abs(dx) > 60) sposta(dx < 0 ? 1 : -1);
+  x0 = null;
+});
+render();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
